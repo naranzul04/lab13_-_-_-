@@ -1,7 +1,7 @@
 """Хэсэг B — Hypothesis шинж чанарууд. calc.py-г өөрчлөхгүй."""
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -126,7 +126,12 @@ def test_total_score_rejects_bad_attendance(att, lab, quiz1, quiz2, exam):
         calc.total_score(att, lab, quiz1, quiz2, exam)
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="lab=41 спекийн 0-40 мужаас гадуур боловч ValueError өгөхгүй",
+)
 @given(att=_att, lab=_outside(0, 40), quiz1=_quiz, quiz2=_quiz, exam=_exam)
+@example(att=0.0, lab=41.0, quiz1=0.0, quiz2=0.0, exam=0.0)
 def test_total_score_rejects_bad_lab(att, lab, quiz1, quiz2, exam):
     """Алдааны гэрээ: зөвхөн лаб мужаас гадуур (доод ба дээд)."""
     with pytest.raises(ValueError):
